@@ -1,4 +1,4 @@
-# Pass Maker
+# PassMaker
 
 A small Android app for making wallet passes: loyalty cards, tickets, boarding passes, coupons and more. It writes
 standard `.pkpass` files and hands them to [Tutu](https://tutu.is), or to any wallet that takes unsigned passes.
@@ -28,7 +28,7 @@ Only copy cards and tickets that are yours to use. Some codes change over time, 
 
 ## Privacy
 
-Pass Maker has no account, ads, analytics, crash reporting or server. It doesn't request Android's internet permission,
+PassMaker has no account, ads, analytics, crash reporting or server. It doesn't request Android's internet permission,
 so it can't open a network connection itself.
 
 **What it stores.** Your passes and their images, in the app's private storage, which other apps can't normally read.
@@ -43,6 +43,8 @@ They aren't separately encrypted; they rely on your phone's own encryption and s
 
 Android's cloud backup is turned off for this app, so your passes aren't included in Google backups. If you lose or reset
 your phone they're gone, unless you've saved copies.
+
+The only web link, **View on GitHub** in About, opens in your browser when you tap it.
 
 **What it reads**
 
@@ -61,7 +63,7 @@ at once. Copies already sent or saved are not affected.
 **Permissions**
 
 - `CAMERA`: for the scanner. Optional; you can type a code or read it from an image instead.
-- `ACCESS_NETWORK_STATE`: added by a library that CameraX includes, and not used by Pass Maker's own code. It lets an app
+- `ACCESS_NETWORK_STATE`: added by a library that CameraX includes, and not used by PassMaker's own code. It lets an app
   see whether the phone is online, not go online.
 
 One indirect case: Google's emoji library may ask the phone's font provider (usually Google Play services) for an
@@ -111,4 +113,4 @@ Run the tests with `./gradlew :app:testDebugUnitTest`.
   [passes-android](https://github.com/tutu-wallet/passes-android)
 - the Gradle wrapper (`gradlew`, `gradlew.bat` and `gradle/wrapper/`)
 
-Pass Maker is not affiliated with Tutu or Apple.
+PassMaker is not affiliated with Tutu or Apple.

@@ -92,7 +92,7 @@ fun ScannerDialog(onRead: (ReadCode) -> Unit, onDismiss: () -> Unit) {
                 if (allowed) {
                     Text("Hold the code inside the square", color = Color.White, textAlign = TextAlign.Center)
                 } else if (refused) {
-                    Text("Pass Maker needs the camera to scan a code.", color = Color.White, textAlign = TextAlign.Center)
+                    Text("PassMaker needs the camera to scan a code.", color = Color.White, textAlign = TextAlign.Center)
                     Button({
                         context.startActivity(
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),

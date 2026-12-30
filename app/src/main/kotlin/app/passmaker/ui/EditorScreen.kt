@@ -221,7 +221,7 @@ fun EditorScreen(model: PassViewModel, draft: PassDraft, snackbar: SnackbarHostS
         AlertDialog(
             onDismissRequest = { deleting = false },
             title = { Text("Delete this pass?") },
-            text = { Text("It is removed from Pass Maker. A copy already in Tutu stays there.") },
+            text = { Text("It is removed from PassMaker. A copy already in Tutu stays there.") },
             confirmButton = {
                 TextButton({
                     deleting = false
