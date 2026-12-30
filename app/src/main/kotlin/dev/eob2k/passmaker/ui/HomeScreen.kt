@@ -44,10 +44,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.eob2k.passmaker.BuildConfig
 import dev.eob2k.passmaker.PassViewModel
+import dev.eob2k.passmaker.R
 import dev.eob2k.passmaker.model.TEMPLATES
 import dev.eob2k.passmaker.model.Template
 import dev.eob2k.passmaker.pkpass.ImportedPass
@@ -66,7 +68,7 @@ fun HomeScreen(model: PassViewModel, snackbar: SnackbarHostState, onNew: () -> U
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("PassMaker") },
+                title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     TextButton({ importer.launch(arrayOf("*/*")) }) {
                         Icon(Icons.Outlined.FileOpen, null, Modifier.padding(end = 8.dp).size(18.dp))
@@ -124,7 +126,7 @@ private fun AboutDialog(onMessage: (String) -> Unit, onClose: () -> Unit) {
     val links = LocalUriHandler.current
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("PassMaker") },
+        title = { Text(stringResource(R.string.app_name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Version ${BuildConfig.VERSION_NAME}")

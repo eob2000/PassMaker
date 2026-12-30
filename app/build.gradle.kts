@@ -27,6 +27,11 @@ android {
     }
 
     buildTypes {
+        // A separate app, PassMaker Dev, so that it can sit beside a release. Its name and icon are in src/debug.
+        debug {
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
