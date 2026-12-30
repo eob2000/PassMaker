@@ -1,0 +1,4 @@
+<resources>
+    <style name="Theme.PassMaker" parent="android:Theme.Material.Light.NoActionBar" />
+    <color name="launcher_background">#2E1546</color>
+</resources>
