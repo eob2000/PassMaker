@@ -104,6 +104,9 @@ Needs JDK 21 and Android SDK 36. The app runs on Android 9 and later.
 Without a release key, the build is signed with your local debug key. Android only installs an update signed with the same
 key as the installed app, so a build of your own won't install over one from the Releases page, or the other way round.
 
+`./gradlew :app:installDebug` installs a separate app called PassMaker Dev, with DEV on its icon, that sits beside a
+release and keeps its own passes.
+
 Run the tests with `./gradlew :app:testDebugUnitTest`.
 
 ### Releasing
