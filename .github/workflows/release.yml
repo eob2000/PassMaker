@@ -1,0 +1,76 @@
+name: Release
+
+# A version tag such as v1.3 publishes a signed APK. Run by hand, it only checks that signing works.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :app:testDebugUnitTest :app:lintRelease
+
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Check that the tag matches the app's version
+        if: github.ref_type == 'tag'
+        run: |
+          grep -qF "versionName = \"${GITHUB_REF_NAME#v}\"" app/build.gradle.kts ||
+            { echo "::error::$GITHUB_REF_NAME doesn't match versionName in app/build.gradle.kts"; exit 1; }
+      - name: Build and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PASSMAKER_KEYSTORE_BASE64 }}
+          PASSMAKER_KEYSTORE_PASSWORD: ${{ secrets.PASSMAKER_KEYSTORE_PASSWORD }}
+          PASSMAKER_KEYSTORE: ${{ runner.temp }}/release.jks
+        run: |
+          trap 'rm -f "$PASSMAKER_KEYSTORE"' EXIT
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$PASSMAKER_KEYSTORE"
+          ./gradlew :app:assembleRelease
+      - name: Check the signature
+        run: |
+          signer=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk)
+          echo "$signer"
+          ! grep -q "Android Debug" <<< "$signer"
+      - run: mv app/build/outputs/apk/release/app-release.apk "PassMaker-${GITHUB_REF_NAME#v}.apk"
+        if: github.ref_type == 'tag'
+      - uses: actions/upload-artifact@v6
+        if: github.ref_type == 'tag'
+        with:
+          name: apk
+          path: PassMaker-*.apk
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [test, sign]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: apk
+      - run: gh release create "$GITHUB_REF_NAME" PassMaker-*.apk --verify-tag --generate-notes --title "PassMaker ${GITHUB_REF_NAME#v}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

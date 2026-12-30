@@ -16,13 +16,23 @@ android {
         versionName = "1.3"
     }
 
+    val releaseKey = System.getenv("PASSMAKER_KEYSTORE")
+    if (releaseKey != null) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseKey)
+            storePassword = System.getenv("PASSMAKER_KEYSTORE_PASSWORD")
+            keyAlias = "passmaker"
+            keyPassword = storePassword
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Personal side-loaded app: the debug key keeps the release build installable as is.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key, the debug key keeps the build installable.
+            signingConfig = signingConfigs.getByName(if (releaseKey != null) "release" else "debug")
         }
     }
     buildFeatures {

@@ -92,10 +92,19 @@ Needs JDK 21 and Android SDK 36. The app runs on Android 9 and later.
     ./gradlew :app:assembleRelease
     adb install -r app/build/outputs/apk/release/app-release.apk
 
-The release build is signed with your local debug key. Android only installs an update signed with the same key, so
-build updates on the same machine. Set up a key of your own before handing out APKs.
+Without a release key, the build is signed with your local debug key. Android only installs an update signed with the same
+key as the installed app, so a build of your own won't install over one from the Releases page, or the other way round.
 
 Run the tests with `./gradlew :app:testDebugUnitTest`.
+
+### Releasing
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit and push.
+2. Tag it with the same version and push the tag: `git tag v1.3 && git push origin v1.3`.
+
+GitHub then runs the tests, signs the APK and publishes it on the Releases page. The key is held in the repository secrets
+`PASSMAKER_KEYSTORE_BASE64` and `PASSMAKER_KEYSTORE_PASSWORD`, under the alias `passmaker`. To check that signing works
+without publishing, run the Release workflow by hand.
 
 ## Code
 
@@ -106,11 +115,9 @@ Run the tests with `./gradlew :app:testDebugUnitTest`.
 
 ## Licence
 
-[0BSD](LICENSE): do what you like with it, no credit needed. Two exceptions are under
-[Apache 2.0](LICENSES/Apache-2.0.txt):
+Copyright 2026 eob. Licensed under [Apache 2.0](LICENSE).
 
-- `ui/PassCard.kt`, the preview, which is modelled on the layout in Tutu's
-  [passes-android](https://github.com/tutu-wallet/passes-android)
-- the Gradle wrapper (`gradlew`, `gradlew.bat` and `gradle/wrapper/`)
+The preview, `ui/PassCard.kt`, is modelled on the layout in Tutu's
+[passes-android](https://github.com/tutu-wallet/passes-android), which is also Apache 2.0.
 
 PassMaker is not affiliated with Tutu or Apple.

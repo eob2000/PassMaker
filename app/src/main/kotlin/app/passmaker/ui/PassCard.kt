@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Written for PassMaker, but modelled closely on the pass layout in Tutu's passes-ui, which is Apache-2.0:
-// https://github.com/tutu-wallet/passes-android. The rest of this project is 0BSD.
+// https://github.com/tutu-wallet/passes-android.
 
 package app.passmaker.ui
 
