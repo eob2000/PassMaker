@@ -114,7 +114,7 @@ fun EditorScreen(model: PassViewModel, draft: PassDraft, snackbar: SnackbarHostS
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    // The input a tap on the preview is heading for: a field's id, or one of the names below.
+    // The input a tap on the preview is heading for: a field's id, or one of the names above.
     var focus by remember { mutableStateOf<String?>(null) }
     var menu by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }

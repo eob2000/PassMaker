@@ -15,6 +15,11 @@ standard `.pkpass` files and hands them to [Tutu](https://tutu.is), or to any wa
 
 No internet permission, no ads, no analytics. See [Privacy](#privacy).
 
+## Install
+
+Download the APK from the [Releases page](https://github.com/eob2000/PassMaker/releases) and open it on a phone running
+Android 9 or later. Android may ask you to allow installs from your browser or file manager.
+
 ## Good to know
 
 - **Passes are unsigned.** Only an issuer with an Apple certificate can sign one, so Apple Wallet rejects these.
@@ -36,7 +41,7 @@ They aren't separately encrypted; they rely on your phone's own encryption and s
 
 **When a pass leaves the app**
 
-- **You send it.** Add to Tutu, Share and Save write a `.pkpass` file for the app or place you choose. If Tutu isn't
+- **You send it.** Add to Tutu, Share and Save to file write a `.pkpass` file for the app or place you choose. If Tutu isn't
   installed, Add to Tutu offers the pass to another wallet app. The file isn't encrypted, and what happens to it next is
   up to whoever receives it.
 - **You move to a new phone.** Some phones may still copy the app's data when you transfer directly from the old one.
