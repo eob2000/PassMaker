@@ -131,7 +131,8 @@ private val LocalTap = staticCompositionLocalOf<((PreviewPart) -> Unit)?> { null
 @Composable
 private fun Modifier.taps(part: PreviewPart): Modifier {
     val onTap = LocalTap.current ?: return this
-    return clip(RoundedCornerShape(6.dp)).clickable(onClickLabel = "Edit") { onTap(part) }
+    // Not clipped to a neater shape: that would cut the corners off the logo as well.
+    return clickable(onClickLabel = "Edit") { onTap(part) }
 }
 
 /**
