@@ -5,15 +5,15 @@ plugins {
 }
 
 android {
-    namespace = "io.github.eob2000.passmaker"
+    namespace = "dev.eob2k.passmaker"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.eob2000.passmaker"
+        applicationId = "dev.eob2k.passmaker"
         minSdk = 28
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
     }
 
     val releaseKey = System.getenv("PASSMAKER_KEYSTORE")

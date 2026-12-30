@@ -105,7 +105,7 @@ Run the tests with `./gradlew :app:testDebugUnitTest`.
 ### Releasing
 
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit and push.
-2. Tag it with the same version and push the tag: `git tag v1.4 && git push origin v1.4`.
+2. Tag it with the same version and push the tag: `git tag v1.5 && git push origin v1.5`.
 
 GitHub then runs the tests, signs the APK and publishes it on the Releases page. The key is held in the repository secrets
 `PASSMAKER_KEYSTORE_BASE64` and `PASSMAKER_KEYSTORE_PASSWORD`, under the alias `passmaker`. To check that signing works
