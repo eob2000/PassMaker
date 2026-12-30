@@ -21,11 +21,16 @@ enum class Transit(val key: String, val label: String) {
     Generic("PKTransitTypeGeneric", "Other"),
 }
 
-enum class CodeFormat(val key: String, val label: String) {
+/** [key] is null for a type that no pass can hold, which is drawn as a picture instead. */
+enum class CodeFormat(val key: String?, val label: String) {
     Qr("PKBarcodeFormatQR", "QR"),
     Aztec("PKBarcodeFormatAztec", "Aztec"),
     Pdf417("PKBarcodeFormatPDF417", "PDF417"),
     Code128("PKBarcodeFormatCode128", "Code 128"),
+    Ean13(null, "EAN-13"),
+    ;
+
+    val isPicture get() = key == null
 }
 
 enum class FieldKind(val label: String) {
@@ -193,6 +198,16 @@ data class PassDraft(
             section(Section.Primary).firstOrNull { it.kind == FieldKind.Text && it.value.isNotBlank() }?.value
                 ?.takeIf { style != PassStyle.BoardingPass }
                 ?: organisation.ifBlank { "Untitled pass" }
+
+    /** The code is drawn into the strip, in place of any strip image. */
+    val hasStripCode get() = codeFormat?.isPicture == true && ImageSlot.Strip in style.slots
+
+    /** The pass as it is exported: wallets print the primary field over the strip, so it makes way for a code there. */
+    fun arranged(): PassDraft {
+        if (!hasStripCode) return this
+        return withSection(Section.Secondary, section(Section.Primary) + section(Section.Secondary))
+            .withSection(Section.Primary, emptyList())
+    }
 
     /** The text under the code, or null for none. A long payload with no caption of its own gets none. */
     val altText: String?

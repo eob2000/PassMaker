@@ -15,6 +15,7 @@ import dev.eob2k.passmaker.data.exportForSharing
 import dev.eob2k.passmaker.data.exportImages
 import dev.eob2k.passmaker.data.readCode
 import dev.eob2k.passmaker.data.toPng
+import dev.eob2k.passmaker.model.CodeFormat
 import dev.eob2k.passmaker.model.ImageSlot
 import dev.eob2k.passmaker.model.PassDraft
 import dev.eob2k.passmaker.model.Template
@@ -196,10 +197,10 @@ class PassViewModel(app: Application, private val saved: SavedStateHandle) : And
 
     fun useCode(code: ReadCode) {
         edit { it.copy(codeFormat = code.format, codeMessage = code.message) }
-        message = if (code.substitutedFrom == null) {
-            "${code.format.label} code read"
-        } else {
-            "Passes can't hold ${code.substitutedFrom}, so this uses ${code.format.label}. Check that it scans"
+        message = when (code.substitutedFrom) {
+            null -> "${code.format.label} code read"
+            CodeFormat.Ean13.label -> "Passes can't hold EAN-13, so this uses Code 128. If that won't scan, try the EAN-13 type"
+            else -> "Passes can't hold ${code.substitutedFrom}, so this uses ${code.format.label}. Check that it scans"
         }
     }
 

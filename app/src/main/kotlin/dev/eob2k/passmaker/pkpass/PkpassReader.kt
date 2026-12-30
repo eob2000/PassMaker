@@ -149,7 +149,7 @@ object PkpassReader {
     }
 
     private fun PassDraft.withCode(code: JsonObject): PassDraft? {
-        val format = CodeFormat.entries.find { it.key == code.text("format") } ?: return null
+        val format = CodeFormat.entries.find { it.key != null && it.key == code.text("format") } ?: return null
         val message = code.text("message")?.takeIf { it.isNotEmpty() } ?: return null
         val caption = code.text("altText").orEmpty()
         return copy(codeFormat = format, codeMessage = message, codeText = caption, showCodeText = caption.isNotBlank())

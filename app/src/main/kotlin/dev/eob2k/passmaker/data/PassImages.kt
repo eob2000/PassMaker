@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.Paint
 import android.graphics.Rect
@@ -17,6 +18,7 @@ import dev.eob2k.passmaker.model.PassColours
 import dev.eob2k.passmaker.model.PassDraft
 import dev.eob2k.passmaker.model.slots
 import dev.eob2k.passmaker.pkpass.CodeReader
+import dev.eob2k.passmaker.pkpass.Ean13Strip
 import dev.eob2k.passmaker.pkpass.ReadCode
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -72,6 +74,13 @@ fun PassStore.render(draft: PassDraft, slot: ImageSlot): Bitmap? {
 /** Every PNG the archive needs, by archive name, at up to three resolutions and never scaled up. */
 fun PassStore.exportImages(draft: PassDraft): Map<String, ByteArray> = buildMap {
     draft.style.slots.forEach { slot ->
+        if (slot == ImageSlot.Strip && draft.hasStripCode) {
+            // Drawn afresh at each size: scaling would blur the bars.
+            for (scale in 1..3) {
+                stripCode(draft, scale)?.let { put(if (scale == 1) "strip.png" else "strip@${scale}x.png", it.toPng()) }
+            }
+            return@forEach
+        }
         val image = render(draft, slot)
             // PassKit requires an icon, so one is made when the user picked none.
             ?: if (slot == ImageSlot.Icon) makeIcon(draft, render(draft, ImageSlot.Logo)) else null
@@ -89,6 +98,25 @@ fun PassStore.exportImages(draft: PassDraft): Map<String, ByteArray> = buildMap 
             }
         }
     }
+}
+
+/** The strip that carries the draft's EAN-13 code, black on white whatever the pass's colours. Null when it isn't valid. */
+fun stripCode(draft: PassDraft, scale: Int): Bitmap? {
+    val height = ImageSlot.Strip.heightFor(draft.style) * scale
+    val code = Ean13Strip.of(draft.codeMessage, ImageSlot.Strip.width * scale, height, draft.showCodeText) ?: return null
+    val strip = Bitmap.createBitmap(code.width, code.height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(strip)
+    canvas.drawColor(Color.WHITE)
+    val paint = Paint().apply { color = Color.BLACK }
+    code.bars.forEach { canvas.drawRect(it.first.toFloat(), code.top.toFloat(), it.last + 1f, code.bottom.toFloat(), paint) }
+    code.digits?.let { digits ->
+        paint.isAntiAlias = true
+        paint.textAlign = Paint.Align.CENTER
+        paint.textSize = height * 0.12f
+        paint.letterSpacing = 0.2f
+        canvas.drawText(digits, code.width / 2f, height * 0.91f, paint)
+    }
+    return strip
 }
 
 private fun makeIcon(draft: PassDraft, logo: Bitmap?): Bitmap {

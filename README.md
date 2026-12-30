@@ -11,6 +11,7 @@ standard `.pkpass` files and hands them to [Tutu](https://tutu.is), or to any wa
 - Every field, colour and image, with a live preview you can tap to edit
 - Colours picked from your logo, and logo clean-up: remove the background, recolour, round the corners
 - QR, Aztec, PDF417 and Code 128, typed in or copied from the camera or a screenshot
+- EAN-13, drawn as a picture because passes can't hold it (see below)
 - Import a `.pkpass` to change it, and duplicate your own passes
 
 No internet permission, no ads, no analytics. See [Privacy](#privacy).
@@ -27,6 +28,9 @@ Android 9 or later. Android may ask you to allow installs from your browser or f
   is kept. Anything else the editor doesn't show, such as locations, is kept.
 - **Tutu replaces a pass** that has the same style, serial number and organisation, so sending an edited pass again
   updates it. A duplicate gets a new serial number.
+- **EAN-13 codes are only a picture.** The pass format has no EAN-13, so the code is drawn into the strip of a store card,
+  coupon or event ticket. Wallets treat it as decoration and may crop, shrink or fade it, so try it at a till first. Use
+  Code 128 with the same digits if the shop can scan it.
 - Grey text in the preview is only an example, and isn't exported.
 
 Only copy cards and tickets that are yours to use. Some codes change over time, so a copy may stop working.

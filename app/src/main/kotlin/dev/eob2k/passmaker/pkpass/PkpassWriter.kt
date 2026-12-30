@@ -53,7 +53,8 @@ object PkpassWriter {
         return out.toByteArray()
     }
 
-    fun passJson(draft: PassDraft, zone: ZoneId = ZoneId.systemDefault()): JsonObject = buildJsonObject {
+    fun passJson(edited: PassDraft, zone: ZoneId = ZoneId.systemDefault()): JsonObject = buildJsonObject {
+        val draft = edited.arranged()
         val organisation = draft.organisation.trim()
         put("passTypeIdentifier", PASS_TYPE_ID)
         put("teamIdentifier", TEAM_ID)
@@ -75,7 +76,7 @@ object PkpassWriter {
         val original = draft.source?.code
         if (original != null && original.format == format && original.message == draft.codeMessage && original.altText == draft.altText) {
             original.json.forEach { (key, value) -> put(key, value) }
-        } else if (format != null && draft.codeMessage.isNotBlank()) {
+        } else if (format?.key != null && draft.codeMessage.isNotBlank()) {
             val code = buildJsonObject {
                 put("format", format.key)
                 put("message", draft.codeMessage)

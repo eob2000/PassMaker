@@ -33,7 +33,7 @@ class CodeReaderTest {
 
     @Test
     fun `every pass format is read back from a screenshot`() {
-        CodeFormat.entries.forEach { format ->
+        CodeFormat.entries.filter { !it.isPicture }.forEach { format ->
             val message = "9790000000000000:36"
             val luma = screenshot(Barcodes.encode(format, message))
             assertEquals(ReadCode(message, format), CodeReader.readPicture(luma, width, height))

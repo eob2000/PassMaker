@@ -1,5 +1,6 @@
 package dev.eob2k.passmaker.pkpass
 
+import dev.eob2k.passmaker.model.CodeFormat
 import dev.eob2k.passmaker.model.FieldKind
 import dev.eob2k.passmaker.model.PassDraft
 import dev.eob2k.passmaker.model.Section
@@ -46,6 +47,13 @@ fun PassDraft.problems(): List<String> = buildList {
     if (format != null) {
         when {
             codeMessage.isBlank() -> add("Enter the barcode contents, or set the type to None")
+            format == CodeFormat.Ean13 -> {
+                Ean13Strip.problem(codeMessage)?.let(::add)
+                if (!hasStripCode) add("EAN-13 needs the Store card, Coupon or Event ticket style")
+                if (arranged().isOverfilled(Section.Secondary) && !isOverfilled(Section.Secondary)) {
+                    add("The big text moves to the secondary row to make way for the EAN-13 code, but that row is full. Remove a field from it")
+                }
+            }
             codeMessage.length > MAX_VALUE || Barcodes.encode(format, codeMessage) == null ->
                 add("These contents don't fit a ${format.label} code")
             (altText?.length ?: 0) > MAX_NAME -> add("The text under the code is too long")

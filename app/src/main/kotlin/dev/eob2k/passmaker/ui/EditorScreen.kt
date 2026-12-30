@@ -95,6 +95,7 @@ import dev.eob2k.passmaker.model.TEMPLATES
 import dev.eob2k.passmaker.model.Transit
 import dev.eob2k.passmaker.model.slots
 import dev.eob2k.passmaker.pkpass.Barcodes
+import dev.eob2k.passmaker.pkpass.Ean13Strip
 import dev.eob2k.passmaker.pkpass.PkpassWriter
 import dev.eob2k.passmaker.pkpass.parseLocal
 import dev.eob2k.passmaker.pkpass.problems
@@ -340,7 +341,13 @@ private fun DesignTab(model: PassViewModel, draft: PassDraft, focus: String?, on
             }
         }
     }
-    if (draft.style == PassStyle.EventTicket && ImageSlot.Strip in draft.images) {
+    if (draft.hasStripCode) {
+        Text(
+            "The EAN-13 code is drawn in the strip, so a strip image, thumbnail or background won't show.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    } else if (draft.style == PassStyle.EventTicket && ImageSlot.Strip in draft.images) {
         Text(
             "A strip replaces the thumbnail and background.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -492,20 +499,51 @@ private fun CodeTab(model: PassViewModel, draft: PassDraft, focus: String?, onFo
         edit { it.copy(codeFormat = format) }
     }
     val format = draft.codeFormat ?: return
+    if (format == CodeFormat.Ean13) Ean13Warning(draft) { edit { it.copy(style = PassStyle.StoreCard) } }
     val fits = remember(format, draft.codeMessage) { draft.codeMessage.isEmpty() || Barcodes.encode(format, draft.codeMessage) != null }
     TextInput(
         "Contents", draft.codeMessage,
-        help = if (fits) "Exactly what a scanner should read" else "These contents don't fit a ${format.label} code",
+        help = when {
+            fits && format == CodeFormat.Ean13 -> "All 13 digits, including the small ones at each end"
+            fits -> "Exactly what a scanner should read"
+            format == CodeFormat.Ean13 -> Ean13Strip.problem(draft.codeMessage)
+            else -> "These contents don't fit a ${format.label} code"
+        },
         capitalize = false,
         isError = !fits,
         modifier = Modifier.focusWhen(focus == CONTENTS, onFocused),
     ) { text -> edit { it.copy(codeMessage = text) } }
-    SwitchRow("Show text under the code", null, draft.showCodeText) { on -> edit { it.copy(showCodeText = on) } }
-    if (draft.showCodeText) {
+    SwitchRow(if (format.isPicture) "Show the number under the bars" else "Show text under the code", null, draft.showCodeText) { on -> edit { it.copy(showCodeText = on) } }
+    if (draft.showCodeText && !format.isPicture) {
         TextInput(
             "Text", draft.codeText, "Leave empty to show the contents, if they are short",
             placeholder = draft.codeMessage.take(64), capitalize = false,
         ) { text -> edit { it.copy(codeText = text) } }
+    }
+}
+
+/** What the user gives up by choosing a type that no pass can hold. */
+@Composable
+private fun Ean13Warning(draft: PassDraft, onChangeStyle: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(8.dp)) {
+            Text("Added as a picture", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Passes can't hold EAN-13 codes, so this one is drawn into the strip. Try it at a till before you rely on it, " +
+                    "and keep the original card to hand.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            listOf(
+                "Wallets treat it as decoration. They may crop, shrink or fade it, and won't know the pass has a barcode.",
+                "It replaces any strip image, and the big text moves to the row below.",
+                "Importing the pass again gives you the picture, not a code you can edit.",
+                "If your shop can scan Code 128, use that with the same digits instead.",
+            ).forEach { Text("•  $it", style = MaterialTheme.typography.bodySmall) }
+            if (!draft.hasStripCode) {
+                Text("${draft.style.label} passes have no strip, so this needs another style.", style = MaterialTheme.typography.bodyMedium)
+                Button(onChangeStyle) { Text("Change to Store card") }
+            }
+        }
     }
 }
 

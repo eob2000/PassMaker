@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -67,6 +68,7 @@ import com.google.zxing.common.BitMatrix
 import dev.eob2k.passmaker.data.PassStore
 import dev.eob2k.passmaker.data.opaque
 import dev.eob2k.passmaker.data.render
+import dev.eob2k.passmaker.data.stripCode
 import dev.eob2k.passmaker.data.tileColour
 import dev.eob2k.passmaker.data.tileLetter
 import dev.eob2k.passmaker.model.CodeFormat
@@ -138,7 +140,7 @@ private fun Modifier.taps(part: PreviewPart): Modifier {
  */
 @Composable
 fun PassPreview(store: PassStore, draft: PassDraft, modifier: Modifier = Modifier, showCode: Boolean = true, onTap: ((PreviewPart) -> Unit)? = null) {
-    CompositionLocalProvider(LocalTap provides onTap) { Face(store, draft, modifier, showCode) }
+    CompositionLocalProvider(LocalTap provides onTap) { Face(store, draft.arranged(), modifier, showCode) }
 }
 
 @Composable
@@ -147,7 +149,7 @@ private fun Face(store: PassStore, draft: PassDraft, modifier: Modifier, showCod
     val label = rgbColor(draft.colours.label)
     val inset = Modifier.padding(horizontal = PADDING)
     val images = draft.style.slots.associateWith { rememberSlotImage(store, draft, it) }
-    val hasStrip = ImageSlot.Strip in draft.style.slots && ImageSlot.Strip in draft.images
+    val hasStrip = ImageSlot.Strip in draft.style.slots && (ImageSlot.Strip in draft.images || draft.hasStripCode)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -169,7 +171,9 @@ private fun Face(store: PassStore, draft: PassDraft, modifier: Modifier, showCod
                     color = if (draft.organisation.isBlank()) label.copy(alpha = HINT_ALPHA) else label,
                     style = MaterialTheme.typography.labelLarge,
                 )
-                if (hasStrip) {
+                if (draft.hasStripCode) {
+                    StripCode(draft)
+                } else if (hasStrip) {
                     StripPrimary(draft, images[ImageSlot.Strip], ink, label)
                 } else if (draft.style == PassStyle.BoardingPass) {
                     Route(draft, ink, label, inset)
@@ -179,7 +183,7 @@ private fun Face(store: PassStore, draft: PassDraft, modifier: Modifier, showCod
                 FieldRow(draft, Section.Secondary, ink, label, inset)
                 FieldRow(draft, Section.Auxiliary, ink, label, inset)
                 images[ImageSlot.Footer]?.let { Image(it, null, inset.fillMaxWidth().height(15.dp)) }
-                if (showCode) CodePanel(draft, inset.padding(top = 4.dp))
+                if (showCode && !draft.hasStripCode) CodePanel(draft, inset.padding(top = 4.dp))
             }
         }
     }
@@ -252,6 +256,26 @@ private fun StripPrimary(draft: PassDraft, strip: ImageBitmap?, ink: Color, labe
         }
     }
 }
+
+/** The strip with an EAN-13 code in it, cropped as a wallet crops it. */
+@Composable
+private fun StripCode(draft: PassDraft) {
+    val strip = remember(draft.codeMessage, draft.showCodeText, draft.style) { stripCode(draft, 3)?.asImageBitmap() }
+    Box(
+        Modifier.fillMaxWidth().height(ImageSlot.Strip.heightFor(draft.style).dp).background(Color.White).taps(PreviewPart.Code),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (strip != null) {
+            Image(strip, "EAN-13 code", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        } else {
+            CodeNote(if (draft.codeMessage.isBlank()) "Your EAN-13 code goes here" else "This isn't a valid EAN-13 code")
+        }
+    }
+}
+
+@Composable
+private fun CodeNote(text: String) =
+    Text(text, color = Color(0xFF6B6B6B), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
 
 @Composable
 private fun DisplayField(field: DraftField, ink: Color, label: Color, largest: Int) {
@@ -337,7 +361,9 @@ private fun FieldCell(
 @Composable
 private fun CodePanel(draft: PassDraft, modifier: Modifier) {
     val format = draft.codeFormat ?: return
-    val symbol = remember(format, draft.codeMessage) { Barcodes.encode(format, draft.codeMessage)?.toImage() }
+    val symbol = remember(format, draft.codeMessage) {
+        if (format.isPicture) null else Barcodes.encode(format, draft.codeMessage)?.toImage()
+    }
     val square = format == CodeFormat.Qr || format == CodeFormat.Aztec
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White).taps(PreviewPart.Code).padding(vertical = 14.dp),
@@ -349,15 +375,16 @@ private fun CodePanel(draft: PassDraft, modifier: Modifier) {
             Image(symbol, "${format.label} code", slot, filterQuality = FilterQuality.None)
         } else {
             Box(slot, contentAlignment = Alignment.Center) {
-                Text(
-                    if (draft.codeMessage.isBlank()) "Your ${format.label} code goes here" else "These contents don't fit a ${format.label} code",
-                    color = Color(0xFF6B6B6B),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
+                CodeNote(
+                    when {
+                        format.isPicture -> "This pass style has nowhere to put an ${format.label} code"
+                        draft.codeMessage.isBlank() -> "Your ${format.label} code goes here"
+                        else -> "These contents don't fit a ${format.label} code"
+                    },
                 )
             }
         }
-        draft.altText?.let {
+        draft.altText?.takeIf { !format.isPicture }?.let {
             Text(it, Modifier.padding(horizontal = 12.dp), Color.Black, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
         }
     }
