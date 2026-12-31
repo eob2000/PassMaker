@@ -76,12 +76,7 @@ object PkpassReader {
 
     private fun read(zip: ZipFile, languages: List<Locale>, zone: ZoneId): ImportedPass {
         val names = zip.entries().asSequence().take(MAX_ENTRIES).map { it.name }.toSet()
-        if ("pass.json" !in names) {
-            throw UnreadablePass(
-                if (names.any { it.endsWith(".pkpass") }) "That file is a bundle of passes. Unzip it and import them one at a time"
-                else "That file isn't a pass",
-            )
-        }
+        if ("pass.json" !in names) throw UnreadablePass("That file isn't a pass")
         val tags = names.filter { LPROJ in it }.map { it.substringBefore(LPROJ) }.distinct()
         val tag = pickLanguage(tags, languages)
         val strings = tag?.let { zip.bytes("$it${LPROJ}pass.strings", MAX_TEXT) }

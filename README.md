@@ -12,6 +12,7 @@ standard `.pkpass` files and hands them to [Tutu](https://tutu.is), or to any wa
 - Colours picked from your logo, and logo clean-up: remove the background, recolour, round the corners
 - QR, Aztec, PDF417 and Code 128, typed in or copied from the camera or a screenshot
 - Import a `.pkpass` to change it, and duplicate your own passes
+- Export several passes at once as a `.pkpasses` file, and import one
 
 No internet permission, no ads, no analytics. See [Privacy](#privacy).
 
@@ -27,6 +28,10 @@ Android 9 or later. Android may ask you to allow installs from your browser or f
   is kept. Anything else the editor doesn't show, such as locations, is kept.
 - **Tutu replaces a pass** that has the same style, serial number and organisation, so sending an edited pass again
   updates it. A duplicate gets a new serial number.
+- **A `.pkpasses` file is a zip of passes**, handy for moving passes to another copy of PassMaker. Press and hold a pass, or
+  tap the checklist, to choose which to export. One file can hold 200 passes, the same as Tutu's reader. Apple's limit is
+  10, so other wallets may refuse a bigger one. Passes that aren't finished can't be exported, and logo changes such as
+  rounding become part of the image.
 - Grey text in the preview is only an example, and isn't exported.
 
 Only copy cards and tickets that are yours to use. Some codes change over time, so a copy may stop working.
@@ -41,9 +46,9 @@ They aren't separately encrypted; they rely on your phone's own encryption and s
 
 **When a pass leaves the app**
 
-- **You send it.** Add to Tutu, Share and Save to file write a `.pkpass` file for the app or place you choose. If Tutu isn't
-  installed, Add to Tutu offers the pass to another wallet app. The file isn't encrypted, and what happens to it next is
-  up to whoever receives it.
+- **You send it.** Add to Tutu, Share and Save to file write a `.pkpass` or `.pkpasses` file for the app or place you
+  choose. If Tutu isn't installed, Add to Tutu offers the pass to another wallet app. The file isn't encrypted, and what
+  happens to it next is up to whoever receives it.
 - **You move to a new phone.** Some phones may still copy the app's data when you transfer directly from the old one.
 
 Android's cloud backup is turned off for this app, so your passes aren't included in Google backups. If you lose or reset
