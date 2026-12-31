@@ -258,18 +258,19 @@ private fun StripPrimary(draft: PassDraft, strip: ImageBitmap?, ink: Color, labe
     }
 }
 
-/** The strip with an EAN-13 code in it, cropped as a wallet crops it. */
+/** The strip with an EAN-13 or Code 39 in it, cropped as a wallet crops it. */
 @Composable
 private fun StripCode(draft: PassDraft) {
-    val strip = remember(draft.codeMessage, draft.showCodeText, draft.style) { stripCode(draft, 3)?.asImageBitmap() }
+    val format = draft.codeFormat ?: return
+    val strip = remember(format, draft.codeMessage, draft.showCodeText, draft.style) { stripCode(draft, 3)?.asImageBitmap() }
     Box(
         Modifier.fillMaxWidth().height(ImageSlot.Strip.heightFor(draft.style).dp).background(Color.White).taps(PreviewPart.Code),
         contentAlignment = Alignment.Center,
     ) {
         if (strip != null) {
-            Image(strip, "EAN-13 code", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Image(strip, "${format.label} code", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
-            CodeNote(if (draft.codeMessage.isBlank()) "Your EAN-13 code goes here" else "This isn't a valid EAN-13 code")
+            CodeNote(if (draft.codeMessage.isBlank()) "Your ${format.label} code goes here" else "This isn't a valid ${format.label} code")
         }
     }
 }
@@ -378,7 +379,7 @@ private fun CodePanel(draft: PassDraft, modifier: Modifier) {
             Box(slot, contentAlignment = Alignment.Center) {
                 CodeNote(
                     when {
-                        format.isPicture -> "This pass style has nowhere to put an ${format.label} code"
+                        format.isPicture -> "This pass style has nowhere to put this type of code"
                         draft.codeMessage.isBlank() -> "Your ${format.label} code goes here"
                         else -> "These contents don't fit a ${format.label} code"
                     },

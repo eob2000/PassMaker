@@ -47,11 +47,11 @@ fun PassDraft.problems(): List<String> = buildList {
     if (format != null) {
         when {
             codeMessage.isBlank() -> add("Enter the barcode contents, or set the type to None")
-            format == CodeFormat.Ean13 -> {
-                Ean13Strip.problem(codeMessage)?.let(::add)
-                if (!hasStripCode) add("EAN-13 needs the Store card, Coupon or Event ticket style")
+            format.isPicture -> {
+                CodeStrip.problem(format, codeMessage)?.let(::add)
+                if (!hasStripCode) add("${format.label} needs the Store card, Coupon or Event ticket style")
                 if (arranged().isOverfilled(Section.Secondary) && !isOverfilled(Section.Secondary)) {
-                    add("The big text moves to the secondary row to make way for the EAN-13 code, but that row is full. Remove a field from it")
+                    add("The big text moves to the secondary row to make way for the ${format.label} code, but that row is full. Remove a field from it")
                 }
             }
             codeMessage.length > MAX_VALUE || Barcodes.encode(format, codeMessage) == null ->

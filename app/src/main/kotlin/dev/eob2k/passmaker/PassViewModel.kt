@@ -19,6 +19,7 @@ import dev.eob2k.passmaker.model.CodeFormat
 import dev.eob2k.passmaker.model.ImageSlot
 import dev.eob2k.passmaker.model.PassDraft
 import dev.eob2k.passmaker.model.Template
+import dev.eob2k.passmaker.pkpass.CodeStrip
 import dev.eob2k.passmaker.pkpass.ImportedPass
 import dev.eob2k.passmaker.pkpass.PkpassReader
 import dev.eob2k.passmaker.pkpass.PkpassWriter
@@ -197,9 +198,10 @@ class PassViewModel(app: Application, private val saved: SavedStateHandle) : And
 
     fun useCode(code: ReadCode) {
         edit { it.copy(codeFormat = code.format, codeMessage = code.message) }
-        message = when (code.substitutedFrom) {
-            null -> "${code.format.label} code read"
-            CodeFormat.Ean13.label -> "Passes can't hold EAN-13, so this uses Code 128. If that won't scan, try the EAN-13 type"
+        val picture = CodeFormat.entries.find { it.isPicture && it.label == code.substitutedFrom && CodeStrip.problem(it, code.message) == null }
+        message = when {
+            code.substitutedFrom == null -> "${code.format.label} code read"
+            picture != null -> "Passes can't hold ${picture.label}, so this uses Code 128. If that won't scan, try the ${picture.label} type"
             else -> "Passes can't hold ${code.substitutedFrom}, so this uses ${code.format.label}. Check that it scans"
         }
     }

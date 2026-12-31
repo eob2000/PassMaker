@@ -28,6 +28,7 @@ enum class CodeFormat(val key: String?, val label: String) {
     Pdf417("PKBarcodeFormatPDF417", "PDF417"),
     Code128("PKBarcodeFormatCode128", "Code 128"),
     Ean13(null, "EAN-13"),
+    Code39(null, "Code 39"),
     ;
 
     val isPicture get() = key == null

@@ -15,17 +15,18 @@ object Barcodes {
     /** The symbol as Tutu draws it, or null when [message] cannot be carried by [format]. */
     fun encode(format: CodeFormat, message: String): BitMatrix? {
         if (message.isEmpty()) return null
-        // ZXing would complete twelve digits itself, and the pass would not say what the user typed.
-        if (format == CodeFormat.Ean13 && Ean13Strip.problem(message) != null) return null
+        // ZXing would complete an EAN-13 or respell small letters in Code 39, and not encode what the user typed.
+        if (CodeStrip.problem(format, message) != null) return null
         val zxing = when (format) {
             CodeFormat.Qr -> BarcodeFormat.QR_CODE
             CodeFormat.Aztec -> BarcodeFormat.AZTEC
             CodeFormat.Pdf417 -> BarcodeFormat.PDF_417
             CodeFormat.Code128 -> BarcodeFormat.CODE_128
             CodeFormat.Ean13 -> BarcodeFormat.EAN_13
+            CodeFormat.Code39 -> BarcodeFormat.CODE_39
         }
         val square = format == CodeFormat.Qr || format == CodeFormat.Aztec
-        val linear = format == CodeFormat.Code128 || format == CodeFormat.Ean13
+        val linear = format == CodeFormat.Code128 || format.isPicture
         val hints = if (encodingFor(message) == "utf-8" && !linear) {
             mapOf(EncodeHintType.CHARACTER_SET to "UTF-8")
         } else {

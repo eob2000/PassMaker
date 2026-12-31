@@ -18,7 +18,7 @@ import dev.eob2k.passmaker.model.PassColours
 import dev.eob2k.passmaker.model.PassDraft
 import dev.eob2k.passmaker.model.slots
 import dev.eob2k.passmaker.pkpass.CodeReader
-import dev.eob2k.passmaker.pkpass.Ean13Strip
+import dev.eob2k.passmaker.pkpass.CodeStrip
 import dev.eob2k.passmaker.pkpass.ReadCode
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -100,21 +100,22 @@ fun PassStore.exportImages(draft: PassDraft): Map<String, ByteArray> = buildMap 
     }
 }
 
-/** The strip that carries the draft's EAN-13 code, black on white whatever the pass's colours. Null when it isn't valid. */
+/** The strip that carries the draft's EAN-13 or Code 39, black on white whatever the pass's colours. Null when it isn't valid. */
 fun stripCode(draft: PassDraft, scale: Int): Bitmap? {
+    val format = draft.codeFormat ?: return null
     val height = ImageSlot.Strip.heightFor(draft.style) * scale
-    val code = Ean13Strip.of(draft.codeMessage, ImageSlot.Strip.width * scale, height, draft.showCodeText) ?: return null
+    val code = CodeStrip.of(format, draft.codeMessage, ImageSlot.Strip.width * scale, height, draft.showCodeText) ?: return null
     val strip = Bitmap.createBitmap(code.width, code.height, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(strip)
     canvas.drawColor(Color.WHITE)
     val paint = Paint().apply { color = Color.BLACK }
     code.bars.forEach { canvas.drawRect(it.first.toFloat(), code.top.toFloat(), it.last + 1f, code.bottom.toFloat(), paint) }
-    code.digits?.let { digits ->
+    code.text?.let { text ->
         paint.isAntiAlias = true
         paint.textAlign = Paint.Align.CENTER
         paint.textSize = height * 0.12f
         paint.letterSpacing = 0.2f
-        canvas.drawText(digits, code.width / 2f, height * 0.91f, paint)
+        canvas.drawText(text, code.width / 2f, height * 0.91f, paint)
     }
     return strip
 }
